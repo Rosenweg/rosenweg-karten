@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+// Play-Fassung (Rosenweg/Website android-release.yml, play_argumente -ProsenwegPlay=true, AAB): ohne
+// Rosenweg Updater, Apps aus Google Play duerfen sich nicht selbst installieren. Siehe
+// src/play/AndroidManifest.xml und docs/play-richtlinien.md.
+def rosenwegPlay = findProperty('rosenwegPlay') == 'true'
+
 android {
     namespace 'ch.rosenweg4303.karten'
     compileSdk 36
@@ -8,8 +13,17 @@ android {
         applicationId "ch.rosenweg4303.karten"
         minSdk 26
         targetSdk 35
-        versionCode 14
-        versionName "1.6.7"
+        versionCode 15
+        versionName "1.6.8"
+        buildConfigField 'boolean', 'ROSENWEG_PLAY', rosenwegPlay.toString()
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        if (rosenwegPlay) release.manifest.srcFile 'src/play/AndroidManifest.xml'
     }
 
     // Gleicher Schluessel wie Rosenweg Geraet: Pflicht, sonst gibt dessen AnlageProvider
@@ -27,6 +41,12 @@ android {
                 storePassword keystoreProps['storePassword']
                 keyAlias keystoreProps['keyAlias']
                 keyPassword keystoreProps['keyPassword']
+            } else if (System.getenv('SIGNING_STORE_FILE')) {
+                // CI (Rosenweg/Website android-release.yml): Rosenweg-Schluessel aus den Org-Secrets
+                storeFile file(System.getenv('SIGNING_STORE_FILE'))
+                storePassword System.getenv('SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS')
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD')
             }
         }
     }
@@ -49,10 +69,16 @@ android {
     }
 }
 
+// Play-Fassung: Modul ch.rosenweg4303:updater (kommt mit cloud) ganz weglassen; cloud ruft ihn seit
+// 0.15.2 nur per Name auf
+if (rosenwegPlay) {
+    configurations.configureEach { exclude group: 'ch.rosenweg4303', module: 'updater' }
+}
+
 dependencies {
     // Rosenweg-Anmeldung fuer Handys ohne Rosenweg Geraet: gemeinsamer Anmeldeschirm (Karte,
     // Rosenweg-Konto, ab 0.12.0 QR-Code) aus GitHub Packages (Rueckfall mavenLocal)
-    implementation 'ch.rosenweg4303:cloud:0.14.0'
+    implementation 'ch.rosenweg4303:cloud:0.15.2'
 
     testImplementation 'junit:junit:4.13.2'
 }
