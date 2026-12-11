@@ -1,0 +1,13 @@
+name: Vorbereiten (Java, Gradle)
+description: >-
+  JDK 17 und Gradle-Cache fuer Rosenweg/Website android-release.yml. Die Rosenweg-Bibliotheken
+  (ch.rosenweg4303:cloud) holt build.gradle selbst aus GitHub Packages (GITHUB_ACTOR/GITHUB_TOKEN).
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+      with:
+        java-version: 17
+        distribution: temurin
+    - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6

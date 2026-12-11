@@ -1,0 +1,38 @@
+# Release automatisch nach dem Merge auf main: laeuft, sobald die CI auf main gruen ist.
+# Neue Version = versionName/versionCode in app/build.gradle hochzaehlen. Gibt es v<versionName>
+# schon, passiert nichts. Sonst: Release-APK bauen, mit dem Rosenweg-Schluessel signieren (Org-Secrets
+# ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD),
+# Signatur pruefen, Release v<versionName> anlegen und apps.yml starten (-> /apps).
+# Dazu ein AAB fuer Google Play (play: true): -ProsenwegPlay=true, ohne Rosenweg Updater, Upload als
+# Entwurf in "internal", sobald die App in der Play Console besteht (Org-Secret PLAY_DIENSTKONTO_JSON);
+# sonst nur Warnung + Artefakt. Ohne Signier-Secrets endet der Lauf gruen mit Hinweis.
+# Von Hand: gh workflow run release.yml. Mehr: Rosenweg/Website, .github/workflows/android-release.yml
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  packages: read
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    uses: Rosenweg/Website/.github/workflows/android-release.yml@main
+    with:
+      paket: ch.rosenweg4303.karten
+      # keine Flavors, Version in app/build.gradle
+      version_datei: app/build.gradle
+      aufgabe: ':app:assembleRelease'
+      apk_ordner: app/build/outputs/apk/release
+      play: true
+      play_aufgabe: ':app:bundleRelease'
+      play_ordner: app/build/outputs/bundle/release
+      play_argumente: '-ProsenwegPlay=true'
+    secrets: inherit

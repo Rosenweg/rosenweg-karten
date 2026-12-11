@@ -107,8 +107,8 @@ Mehr: [docs/entwickeln.md](docs/entwickeln.md).
 | Schritt | Was |
 |---|---|
 | CI | `.github/workflows/ci.yml`: bei jedem PR Debug-Bau und Lint (GitHub-Runner) |
-| APK bauen | lokal mit dem Rosenweg-Schlüssel (siehe oben) |
-| Release | `gh release create v<versionName> <datei.apk> --notes "Was ist neu"` – Tag = versionName, eine APK je Release |
+| Release | `.github/workflows/release.yml` (seit 1.6.8): nach dem Merge auf main, wenn `versionName` in `app/build.gradle` neu ist – APK mit dem Rosenweg-Schlüssel (Org-Secrets), Release `v<versionName>`, dazu das AAB der Play-Fassung (`-ProsenwegPlay=true`, ohne Updater) als Entwurf in die Play-Spur *internal* ([docs/play-richtlinien.md](docs/play-richtlinien.md)) |
+| Von Hand | APK lokal mit dem Rosenweg-Schlüssel (siehe oben), `gh release create v<versionName> <datei.apk> --notes "Was ist neu"` |
 | Verteilen | `.github/workflows/apps.yml` (nutzt `apps-release.yml` aus Rosenweg/Website) schickt die APK an **[rosenweg4303.ch/apps](https://www.rosenweg4303.ch/apps)** und in den App-Katalog der Telefonanlage |
 | Erneut senden | `gh workflow run apps.yml --ref <tag>` |
 
@@ -116,7 +116,7 @@ Anmeldung per GitHub-OIDC, kein gespeichertes Geheimnis. Die Anlage prüft Repo,
 
 ## Konfiguration
 
-Keine GitHub-Secrets. Lokal nur `keystore.properties` (Signierschlüssel, nie einchecken). Die Gruppen mit Zugriff stehen in der Telefonanlage (Rosenweg/Website, `pbx/`).
+Org-Secrets `ANDROID_KEYSTORE_*` (Release) und `PLAY_DIENSTKONTO_JSON` (Play). Lokal nur `keystore.properties` (Signierschlüssel, nie einchecken). Die Gruppen mit Zugriff stehen in der Telefonanlage (Rosenweg/Website, `pbx/`).
 
 ## Lizenz
 
